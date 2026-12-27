@@ -1,0 +1,21 @@
+version = 1
+
+# 沿用原仓的版权声明。文件头或相邻 .license 中的明确标注优先。
+# 历史贡献署名见 README。新增外部材料须按其来源单独标注。
+[[annotations]]
+path = [
+    ".gitignore", "*.md", "*.toml", "ghrah/*.toml",
+    "*.json", "pnpm-lock.yaml", "src/*.ts", "tests/**",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 chenxya <chenxya@ghrah.org>"
+SPDX-License-Identifier = "Apache-2.0"
+
+# 仅覆盖已核对的 Observer 归档。升级时复核包内许可、来源和摘要。
+[[annotations]]
+path = [
+    "src/vendor/ghrah-observer-web-0.2.0.tgz",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 chenxya <chenxya@ghrah.org>"
+SPDX-License-Identifier = "Apache-2.0"

@@ -42,3 +42,11 @@ desktop_borrow_hosts = ["text-editor"]
 标签和文件能力都必须具备。接纳借入标签是可选能力，只有来源也获准借出时才能引用选区。移除时一并去掉成员、投影、资源和对应许可。切换前应先保存文档并正常退出。浏览器刷新会提醒用户推迟操作，强制终止进程可能丢失未保存的内容。
 
 在测试机上使用 `node tests/check-installed.mts <安装代目录>` 对包含 Subject 的本地 ghrah 组合验收。脚本在临时目录启动服务，需要空闲的 Observer 端口、Linux Chromium 或 Windows Edge。它检查真实浏览器文件句柄，并用限定两个临时文件的替身验证原生桥接协议。原生对话框和授权实现由宿主单独测试。
+
+## 许可与署名
+
+本仓项目源码采用 [Apache-2.0](LICENSE)。[REUSE.toml](REUSE.toml) 沿用原仓的版权声明，文件头和相邻 `.license` 文件中的明确标注优先。外部依赖和随附材料各自保留上游许可。
+
+迁仓时的 Git 作者署名包括 chenxya。完整贡献记录见 `git log`。此处按历史记录致谢，版权归各自权利人所有。
+
+仓内的 [Observer 宿主类型归档](src/vendor/ghrah-observer-web-0.2.0.tgz)保留上游 Apache-2.0 许可，完整性摘要见 [pnpm 锁文件](pnpm-lock.yaml)。
