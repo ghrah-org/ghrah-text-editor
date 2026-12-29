@@ -19,3 +19,9 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 chenxya <chenxya@ghrah.org>"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["src/icons/**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 chenxya <chenxya@ghrah.org>"
+SPDX-License-Identifier = "Apache-2.0"

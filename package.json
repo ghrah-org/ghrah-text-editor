@@ -4,7 +4,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "pnpm typecheck && esbuild src/editor.ts --bundle --format=esm --target=es2022 --alias:vue=/shell/vue.js --external:/shell/vue.js --outfile=dist/editor.js && node -e \"require('node:fs').copyFileSync('application.json','dist/application.json')\"",
+    "build": "pnpm typecheck && esbuild src/editor.ts --bundle --format=esm --target=es2022 --alias:vue=/shell/vue.js --external:/shell/vue.js --outfile=dist/editor.js && node -e \"require('node:fs').copyFileSync('application.json','dist/application.json')\" && node -e \"require('node:fs').cpSync('src/icons','dist/icons',{recursive:true})\"",
     "typecheck": "tsc",
     "test:unit": "node --test tests/*.test.ts"
   },
