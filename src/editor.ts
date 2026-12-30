@@ -1,23 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
-import { computed, defineComponent, h, onUnmounted, ref, watch, type PropType } from "vue";
-import type { ObserverHost } from "@ghrah/observer-web/host";
+import { computed, createApp, defineComponent, h, onMounted, onUnmounted, ref, watch, type PropType } from "vue";
+import type { ObserverHost, ObserverTextFiles } from "@ghrah/observer-web/host";
 import { formatLabel } from "./text.ts";
 import { useDocument } from "./document.ts";
 import { styles } from "./style.ts";
 import { t } from "./locale.ts";
 
 /** 本地文本由本标签持有。用户点击时仅传递选区，组件不接收来源应用的宿主句柄。 */
-export default defineComponent({
+const Editor = defineComponent({
   props: {
+    received: Boolean,
     host: { type: Object as PropType<ObserverHost>, required: true },
   },
-  setup(props) {
+  setup(props, { expose }) {
     const input = ref<HTMLTextAreaElement>();
     const picker = ref<HTMLInputElement>();
     const { host } = props;
     if (!host.files) return () => h("p", { role: "status" }, t.filesUnavailable);
     const files = host.files;
-    const { file, text, dirty, busy, copy, pending, execute, dispose } = useDocument(files);
+    const { requestLeave, file, text, dirty, busy, copy, pending, execute, dispose } = useDocument(files);
+    expose({ requestLeave });
     const format = computed(() => formatLabel(file.value?.raw ?? "", dirty.value));
     const selected = ref(false);
     const notice = ref("");
@@ -67,11 +69,15 @@ export default defineComponent({
         input.value?.focus();
       }
     }
+    onMounted(() => {
+      if (props.received) void run("open");
+    });
     function shortcut(event: KeyboardEvent) {
       if (!(event.ctrlKey || event.metaKey) || event.altKey || event.isComposing) return;
       const key = event.key.toLowerCase();
       if (key !== "s" && key !== "o") return;
       event.preventDefault();
+      if (props.received && key === "o") return;
       void run(key === "o" ? "open" : event.shiftKey ? "as" : "save");
     }
     function update() {
@@ -89,7 +95,7 @@ export default defineComponent({
               const file = picker.value?.files?.[0];
               if (file) { picker.value!.value = ""; void run("open", file); }
             } }),
-          h("button", { disabled: busy.value, onClick: () => run("open") }, t.openFile),
+          !props.received && h("button", { disabled: busy.value, onClick: () => run("open") }, t.openFile),
           h("button", { disabled: busy.value, onClick: () => run("save") }, copy.value ? t.download : t.save),
           !files.copyOnly && h("button", { disabled: busy.value, onClick: () => run("as") }, t.saveAs),
           h("strong", { title: name.value }, name.value),
@@ -113,3 +119,12 @@ export default defineComponent({
     };
   },
 });
+
+export default Editor;
+
+/** 在隔离宿主中挂载一次。只消费宿主提供的文档接口，不接收路径和权限材料。 */
+export function mountReceived(root: HTMLElement, files: ObserverTextFiles, setTabLabel: (title?: string) => void) {
+  const app = createApp(Editor, { host: { files, setTabLabel } as ObserverHost, received: true });
+  const instance = app.mount(root) as unknown as { requestLeave: () => string };
+  return Object.assign(() => app.unmount(), { requestLeave: () => instance.requestLeave() });
+}

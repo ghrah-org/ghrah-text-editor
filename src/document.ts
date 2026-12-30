@@ -39,5 +39,9 @@ export function useDocument(files: ObserverTextFiles) {
     file.value = undefined;
   }
 
-  return { file, text, busy, dirty, copy, pending, execute, dispose };
+  function requestLeave() {
+    return busy.value ? "pending" : dirty.value ? "unsaved" : "ready";
+  }
+
+  return { requestLeave, file, text, busy, dirty, copy, pending, execute, dispose };
 }

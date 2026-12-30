@@ -19,15 +19,20 @@ for (const mode of ["native", "browser"] as const) {
       },
       release(file) { released.push(file); },
     });
-    await doc.execute("open");
+    assert.equal(doc.requestLeave(), "ready");
+    const opened = doc.execute("open");
+    assert.equal(doc.requestLeave(), "pending");
+    await opened;
     assert.equal(doc.text.value, "甲\n乙");
     doc.text.value = "改\n乙";
     await assert.rejects(doc.execute("save"), error => error === (mode === "browser" ? "changed" : "expired"));
     assert.equal(doc.pending.value, true);
+    assert.equal(doc.requestLeave(), "unsaved");
     assert.equal(doc.file.value, original);
     assert.deepEqual(released, []);
     assert.ok(await doc.execute("as"));
     assert.equal(doc.pending.value, false);
+    assert.equal(doc.requestLeave(), "ready");
     assert.deepEqual(released, [original]);
     const next = doc.file.value;
     doc.dispose();
