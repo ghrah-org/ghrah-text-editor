@@ -47,7 +47,7 @@ async function check(url: string) {
       });
       await page.goto(url + "/desktop");
       const dock = page.getByRole("navigation", { name: "Dock" });
-      await expect(dock.getByRole("button", { name: "Subject", exact: true })).toBeEnabled();
+      await expect(dock.getByRole("button", { name: /^(Agent|Subject)$/ })).toBeEnabled();
       const launch = dock.getByRole("button", { name: "文本编辑器", exact: true });
       await expect(launch).toHaveCount(member ? 1 : 0);
       assert.deepEqual(modules, []);

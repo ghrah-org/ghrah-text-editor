@@ -25,7 +25,7 @@ node tests/check-received.mts
 mei recipe build . --target linux-x86_64 --out dist/package
 ```
 
-[构建配方](ghrah/recipe.toml)只交付 [应用声明](application.json) 和编译后的 `editor.js`。宿主类型使用锁定的 0.2.0 归档。运行时从同源的 `/shell/vue.js` 获取 Vue。开发时修改源码后使用新的输出目录并加 `--development`。
+修订 7 通过[构建配方](ghrah/recipe.toml)交付[应用声明](application.json)、编译后的 `editor.js` 和[随包图标](src/icons/manifest.json)。宿主类型使用锁定的 0.2.0 归档。运行时从同源的 `/shell/vue.js` 获取 Vue。开发时修改源码后使用新的输出目录并加 `--development`。
 
 ## 接入桌面
 
@@ -36,7 +36,7 @@ mei recipe build . --target linux-x86_64 --out dist/package
 package = "text-editor"
 export = "text-editor"
 format = "web-assets"
-members = ["application.json", "editor.js"]
+members = ["application.json", "editor.js", "icons/Fluent-MIT.txt", "icons/editor.svg", "icons/manifest.json"]
 
 [projections.observer.text-editor]
 kind = "resource"
@@ -60,3 +60,5 @@ desktop_borrow_hosts = ["text-editor"]
 迁仓时的 Git 作者署名包括 chenxya。完整贡献记录见 `git log`。此处按历史记录致谢，版权归各自权利人所有。
 
 仓内的 [Observer 宿主类型归档](src/vendor/ghrah-observer-web-0.2.0.tgz)保留上游 Apache-2.0 许可，完整性摘要见 [pnpm 锁文件](pnpm-lock.yaml)。
+
+应用入口采用 [Fluent UI System Color Icons](https://github.com/microsoft/fluentui-system-icons)。[图标清单与 MIT 许可](src/icons/Fluent-MIT.txt)位于包内的 `icons/` 目录。

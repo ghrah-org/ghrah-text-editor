@@ -19,3 +19,19 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 chenxya <chenxya@ghrah.org>"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["src/icons/manifest.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 chenxya <chenxya@ghrah.org>"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Fluent UI System Color Icons，来源和许可随包交付。
+[[annotations]]
+path = [
+    "src/icons/Fluent-MIT.txt",
+    "src/icons/editor.svg",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2020 Microsoft Corporation"
+SPDX-License-Identifier = "MIT"
