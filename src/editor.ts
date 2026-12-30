@@ -10,6 +10,7 @@ import { t } from "./locale.ts";
 const Editor = defineComponent({
   props: {
     received: Boolean,
+    reportDirty: Function as PropType<(dirty: boolean) => void>,
     host: { type: Object as PropType<ObserverHost>, required: true },
   },
   setup(props, { expose }) {
@@ -33,6 +34,7 @@ const Editor = defineComponent({
       if (changed) window.addEventListener("beforeunload", preventLoss);
       else window.removeEventListener("beforeunload", preventLoss);
     }, { flush: "sync" });
+    if (props.received && props.reportDirty) watch(dirty, props.reportDirty, { immediate: true });
     watch([name, dirty], () => host.setTabLabel?.((dirty.value ? "• " : "") + name.value), { immediate: true });
     onUnmounted(() => {
       dispose();
@@ -45,7 +47,7 @@ const Editor = defineComponent({
       const opening = action === "open";
       if (opening && !source) {
         if (dirty.value && !window.confirm(t.discardText)) return;
-        if (files.inputOnly) { picker.value?.click(); return; }
+        if (!props.received && files.inputOnly) { picker.value?.click(); return; }
       }
       notice.value = opening ? t.reading : t.writing;
       try {
@@ -61,7 +63,7 @@ const Editor = defineComponent({
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") notice.value = "";
         else if (error === "invalid") notice.value = t.fileInvalid;
-        else if (error === "large") notice.value = t.fileLarge;
+        else if (error === "large") notice.value = props.received ? t.receivedLarge : t.fileLarge;
         else if (error === "expired" || (error instanceof DOMException && error.name === "NotAllowedError")) notice.value = t.saveFailed;
         else if (error === "changed") notice.value = t.fileChanged;
         else notice.value = opening ? t.openFailed : t.saveFailed;
@@ -90,7 +92,7 @@ const Editor = defineComponent({
       return h("div", { class: "obs-editor", onKeydown: shortcut }, [
         h("style", styles),
         h("div", [
-          files.inputOnly && h("input", { ref: picker, type: "file", hidden: true,
+          !props.received && files.inputOnly && h("input", { ref: picker, type: "file", hidden: true,
             onChange() {
               const file = picker.value?.files?.[0];
               if (file) { picker.value!.value = ""; void run("open", file); }
@@ -123,8 +125,11 @@ const Editor = defineComponent({
 export default Editor;
 
 /** 在隔离宿主中挂载一次。只消费宿主提供的文档接口，不接收路径和权限材料。 */
-export function mountReceived(root: HTMLElement, files: ObserverTextFiles, setTabLabel: (title?: string) => void) {
-  const app = createApp(Editor, { host: { files, setTabLabel } as ObserverHost, received: true });
+export function mountReceived(
+  root: HTMLElement, files: ObserverTextFiles, setTabLabel: (title?: string) => void,
+  reportDirty?: (dirty: boolean) => void,
+) {
+  const app = createApp(Editor, { host: { files, setTabLabel } as ObserverHost, received: true, reportDirty });
   const instance = app.mount(root) as unknown as { requestLeave: () => string };
   return Object.assign(() => app.unmount(), { requestLeave: () => instance.requestLeave() });
 }

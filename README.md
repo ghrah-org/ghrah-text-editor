@@ -10,6 +10,8 @@
 
 修订 4 增加只读退出查询。桌面组件和隔离挂载返回的卸载函数均提供 `requestLeave()`，读写中返回 `pending`，有未保存内容时返回 `unsaved`，其余返回 `ready`。查询不传递文件信息，也不会保存或放弃草稿。
 
+修订 5 的隔离挂载始终只向宿主请求一次文档。即使宿主声明了 `inputOnly`，也不会创建或触发本机文件选择器。第四个可选参数 `reportDirty` 在挂载和编辑状态变化时接收布尔值，标题仅用于展示。保存超限时沿用接收窗口的限制，原桌面仍按 8 MiB 提示。
+
 ## 独立构建
 
 使用 Node 26 和 pnpm 12。在独立检出的仓库根运行以下命令。系统包使用 mei 和已填充的 pnpm 离线缓存。Linux 构建还需要 Bubblewrap。
@@ -18,6 +20,8 @@
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm test:unit
 pnpm build
+# 需要本机 Playwright Chromium，测试仅加载本地文件
+node tests/check-received.mts
 mei recipe build . --target linux-x86_64 --out dist/package
 ```
 
